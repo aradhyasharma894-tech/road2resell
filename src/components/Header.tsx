@@ -60,7 +60,7 @@ export const Header = () => {
             size="sm"
             onClick={() => handleNav("get-quote")}
             className="bg-green-600 hover:bg-green-700 text-white h-9 px-3 text-xs sm:text-sm whitespace-nowrap"
-          >Get a free cash quote</Button>
+          >Get Quote</Button>
           <Button
             size="sm"
             onClick={() => navigate("/shop")}

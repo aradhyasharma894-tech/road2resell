@@ -111,14 +111,14 @@ const Index = () => {
             <Link to="/shop" onClick={closeMenu}>Shop electronics</Link>
             <button onClick={() => scrollTo("why-road2resell")}>Why Road2Resell</button>
             <button className="rr-mobile-quote" onClick={() => scrollTo("get-quote")}>
-              Get a free cash quote <ArrowUpRight size={16} />
+              Get Quote <ArrowUpRight size={16} />
             </button>
           </nav>
 
           <div className="rr-header-actions">
             <a href="tel:+19426603737" className="rr-call">Call us</a>
             <button className="rr-cta rr-header-cta" onClick={() => scrollTo("get-quote")}>
-              Get a free cash quote <ArrowUpRight size={16} />
+              Get Quote <ArrowUpRight size={16} />
             </button>
             <button
               className="rr-menu-toggle"
