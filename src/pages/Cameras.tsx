@@ -1,41 +1,182 @@
 import { useMemo, useState } from "react";
-import { openProductPage } from "@/lib/productNavigation";
 import { Helmet } from "react-helmet-async";
-import { ArrowDown, ArrowRight, Camera, Check, ChevronRight, CircleHelp, Clock3, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowDown, ArrowRight, Camera, Check, ChevronRight, CircleHelp, Clock3, ShieldCheck, Sparkles, Search, X } from "lucide-react";
 import { Header } from "@/components/Header";
 import { QuoteFormSection } from "@/components/QuoteFormSection";
 import Footer from "@/components/Footer";
 import LocalSEOSection from "@/components/seo/LocalSEOSection";
 
-type CameraModel = { name: string; brand: string; type: string; note: string; image: string };
+const cameraModels: Record<string, string[]> = {
+  "Sony": [
+    "Alpha 1", "Alpha 1 II", "Alpha 9", "Alpha 9 II",
+    "Alpha 9 III", "Alpha 7", "Alpha 7 II", "Alpha 7 III",
+    "Alpha 7 IV", "Alpha 7 V", "Alpha 7R", "Alpha 7R II",
+    "Alpha 7R III", "Alpha 7R IV", "Alpha 7R V", "Alpha 7S",
+    "Alpha 7S II", "Alpha 7S III", "Alpha 7C", "Alpha 7C II",
+    "Alpha 7CR", "Alpha 7C R", "A3000", "A5000",
+    "A5100", "A6000", "A6100", "A6300",
+    "A6400", "A6500", "A6600", "A6700",
+    "NEX-5", "NEX-6", "NEX-7", "ZV-E10",
+    "ZV-E10 II", "ZV-E1", "ZV-1", "ZV-1 II",
+    "ZV-1F", "RX1R II", "RX10 III", "RX10 IV",
+    "RX100 III", "RX100 IV", "RX100 V", "RX100 VI",
+    "RX100 VII", "FX3", "FX30", "FX6",
+    "FX9",
+  ],
+  "Canon": [
+    "EOS R1", "EOS R3", "EOS R5", "EOS R5 Mark II",
+    "EOS R6", "EOS R6 Mark II", "EOS R6 Mark III", "EOS R7",
+    "EOS R8", "EOS R10", "EOS R50", "EOS R50 V",
+    "EOS R100", "EOS RP", "EOS Ra", "EOS 5D",
+    "EOS 5D Mark II", "EOS 5D Mark III", "EOS 5D Mark IV", "EOS 5DS",
+    "EOS 5DS R", "EOS 6D", "EOS 6D Mark II", "EOS 7D",
+    "EOS 7D Mark II", "EOS 90D", "EOS 80D", "EOS 77D",
+    "EOS 70D", "EOS 60D", "EOS 50D", "EOS 40D",
+    "EOS 250D", "EOS 200D", "EOS 200D II", "EOS 850D",
+    "EOS 800D", "EOS 750D", "EOS 700D", "EOS 600D",
+    "EOS 550D", "EOS 4000D", "EOS 2000D", "EOS 1300D",
+    "EOS 1200D", "EOS M", "EOS M50", "EOS M50 Mark II",
+    "EOS M6 Mark II", "EOS M200", "PowerShot G1 X Mark III", "PowerShot G5 X",
+    "PowerShot G7 X Mark II", "PowerShot G7 X Mark III", "PowerShot G9 X", "PowerShot SX70 HS",
+    "PowerShot V10", "PowerShot V1", "EOS C70", "EOS C80",
+    "EOS C300", "EOS C500",
+  ],
+  "Nikon": [
+    "Z9", "Z8", "Z7", "Z7 II",
+    "Z6", "Z6 II", "Z6 III", "Z5",
+    "Z5 II", "Zf", "Zfc", "Z50",
+    "Z50 II", "Z30", "D6", "D5",
+    "D850", "D810", "D800", "D780",
+    "D750", "D7500", "D7200", "D7100",
+    "D7000", "D5600", "D5500", "D5300",
+    "D5200", "D3500", "D3400", "D3300",
+    "D3200", "D500", "D300S", "D300",
+    "D90", "D80", "D60", "D40",
+    "Coolpix P1000", "Coolpix P950", "Coolpix P900", "Coolpix A1000",
+    "Coolpix B600", "Coolpix W300",
+  ],
+  "Fujifilm": [
+    "GFX100", "GFX100 II", "GFX100S", "GFX100S II",
+    "GFX50S", "GFX50S II", "GFX50R", "X-H1",
+    "X-H2", "X-H2S", "X-Pro1", "X-Pro2",
+    "X-Pro3", "X-T1", "X-T2", "X-T3",
+    "X-T4", "X-T5", "X-T50", "X-S10",
+    "X-S20", "X-E1", "X-E2", "X-E3",
+    "X-E4", "X-M5", "X-A3", "X-A5",
+    "X-A7", "X100", "X100S", "X100T",
+    "X100F", "X100V", "X100VI", "XF10",
+    "FinePix XP140", "Instax Mini Evo", "Instax Mini 99",
+  ],
+  "Panasonic Lumix": [
+    "Lumix S1", "Lumix S1R", "Lumix S1H", "Lumix S5",
+    "Lumix S5 II", "Lumix S5 IIX", "Lumix S9", "Lumix S1R II",
+    "Lumix GH4", "Lumix GH5", "Lumix GH5 II", "Lumix GH5S",
+    "Lumix GH6", "Lumix GH7", "Lumix G9", "Lumix G9 II",
+    "Lumix G7", "Lumix G85", "Lumix G95", "Lumix G100",
+    "Lumix GX8", "Lumix GX9", "Lumix GM1", "Lumix LX100",
+    "Lumix LX100 II", "Lumix FZ1000", "Lumix FZ1000 II", "Lumix FZ2500",
+    "Lumix TZ100", "Lumix TZ200",
+  ],
+  "OM System / Olympus": [
+    "OM-1", "OM-1 Mark II", "OM-3", "OM-5",
+    "OM-D E-M1", "OM-D E-M1 II", "OM-D E-M1 III", "OM-D E-M1X",
+    "OM-D E-M5", "OM-D E-M5 II", "OM-D E-M5 III", "OM-D E-M10",
+    "OM-D E-M10 II", "OM-D E-M10 III", "OM-D E-M10 IV", "PEN-F",
+    "PEN E-PL7", "PEN E-PL8", "PEN E-PL9", "PEN E-PL10",
+    "E-5", "E-3", "Tough TG-6", "Tough TG-7",
+  ],
+  "Leica": [
+    "M8", "M9", "M10", "M10-R",
+    "M10-P", "M11", "M11-P", "M11-D",
+    "M Monochrom", "M10 Monochrom", "Q", "Q2",
+    "Q2 Monochrom", "Q3", "Q3 43", "SL",
+    "SL2", "SL2-S", "SL3", "CL",
+    "TL2", "D-Lux 7", "D-Lux 8", "V-Lux 5",
+    "Sofort 2",
+  ],
+  "GoPro": [
+    "HERO", "HERO3", "HERO3+", "HERO4",
+    "HERO5 Black", "HERO6 Black", "HERO7 Black", "HERO8 Black",
+    "HERO9 Black", "HERO10 Black", "HERO11 Black", "HERO12 Black",
+    "HERO13 Black", "HERO11 Mini", "HERO Session", "MAX",
+    "MAX 360", "Fusion",
+  ],
+  "DJI": [
+    "Osmo Action", "Osmo Action 2", "Osmo Action 3", "Osmo Action 4",
+    "Osmo Action 5 Pro", "Osmo Pocket", "Osmo Pocket 2", "Osmo Pocket 3",
+    "Action 2 Dual-Screen Combo", "Ronin 4D",
+  ],
+  "Kodak": [
+    "Pixpro AZ421", "Pixpro AZ425", "Pixpro AZ528", "Pixpro FZ45",
+    "Pixpro FZ55", "Pixpro WPZ2", "Pixpro S-1", "EasyShare Z990",
+    "EasyShare M series", "Ektar H35", "Mini Shot 2", "Mini Shot 3",
+  ],
+  "Ricoh / Pentax": [
+    "GR", "GR II", "GR III", "GR IIIx",
+    "GR III HDF", "GR IV", "Theta SC2", "Theta Z1",
+    "Pentax K-1", "K-1 Mark II", "K-3", "K-3 Mark III",
+    "K-70", "KP", "K-50", "K-5",
+    "K-5 II", "K-30", "K-01", "645Z",
+    "Q-S1", "WG-6",
+  ],
+  "Hasselblad": [
+    "X1D", "X1D II 50C", "X2D 100C", "907X",
+    "907X 50C", "907X 100C", "500C/M", "503CW",
+    "501C", "H5D", "H6D", "H6D-100c",
+  ],
+  "Sigma": [
+    "fp", "fp L", "sd Quattro", "sd Quattro H",
+    "DP1 Merrill", "DP2 Merrill", "DP3 Merrill", "dp0 Quattro",
+    "dp1 Quattro", "dp2 Quattro", "dp3 Quattro",
+  ],
+  "Blackmagic Design": [
+    "Pocket Cinema Camera 4K", "Pocket Cinema Camera 6K", "Pocket Cinema Camera 6K Pro", "Pocket Cinema Camera 6K G2",
+    "Cinema Camera 6K", "URSA Mini Pro 4.6K", "URSA Mini Pro 12K", "PYXIS 6K",
+  ],
+  "GoPro / Insta360": [
+    "Insta360 ONE X", "ONE X2", "ONE X3", "X4",
+    "X5", "ONE RS", "ONE R", "Ace",
+    "Ace Pro", "Ace Pro 2", "GO 2", "GO 3",
+    "GO 3S", "X2", "Pro 2", "Titan",
+  ],
+  "Other brands": [
+    "Sony-compatible cinema cameras", "Canon cinema cameras", "Nikon film cameras", "Minolta film cameras",
+    "Yashica film cameras", "Mamiya medium format cameras", "Phase One cameras", "Zeiss cameras",
+    "JVC cameras", "RED cinema cameras", "ARRI cameras", "Vivitar cameras",
+    "Polaroid cameras", "Lomography cameras",
+  ],
+};
 
-const models: CameraModel[] = [
-  { name: "Sony A7 IV", brand: "Sony", type: "Mirrorless", note: "Full-frame hybrid camera", image: "/images/sony.jpg" },
-  { name: "Sony A7 III", brand: "Sony", type: "Mirrorless", note: "Full-frame mirrorless", image: "/images/mc.jpg" },
-  { name: "Sony A6700", brand: "Sony", type: "Mirrorless", note: "APS-C creator camera", image: "/images/sony.jpg" },
-  { name: "Canon EOS R6 Mark II", brand: "Canon", type: "Mirrorless", note: "Full-frame photo & video", image: "/images/cameras.jpg" },
-  { name: "Canon EOS R5", brand: "Canon", type: "Mirrorless", note: "High-resolution full-frame", image: "/images/mc.jpg" },
-  { name: "Canon EOS 5D Mark IV", brand: "Canon", type: "DSLR", note: "Professional DSLR body", image: "/images/dslr.jpg" },
-  { name: "Nikon Z6 III", brand: "Nikon", type: "Mirrorless", note: "Full-frame hybrid camera", image: "/images/cameras.jpg" },
-  { name: "Nikon Z8", brand: "Nikon", type: "Mirrorless", note: "High-performance mirrorless", image: "/images/mc.jpg" },
-  { name: "Nikon D850", brand: "Nikon", type: "DSLR", note: "High-resolution DSLR", image: "/images/nikon-d850.jpg" },
-  { name: "Fujifilm X-T5", brand: "Fujifilm", type: "Mirrorless", note: "APS-C stills camera", image: "/images/cameras.jpg" },
-  { name: "Fujifilm X100VI", brand: "Fujifilm", type: "Compact", note: "Premium fixed-lens compact", image: "/images/pc.jpg" },
-  { name: "GoPro HERO12 Black", brand: "GoPro", type: "Action", note: "Action camera", image: "/images/pc.jpg" },
-];
-
-const brands = ["All cameras", "Sony", "Canon", "Nikon", "Fujifilm", "GoPro"];
+const cameraBrands = Object.keys(cameraModels);
 
 const Cameras = () => {
-  const [activeBrand, setActiveBrand] = useState("All cameras");
   const [selected, setSelected] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
+  const [dropdownOpen, setDropdownOpen] = useState(false);
 
-  const visibleModels = useMemo(
-    () => activeBrand === "All cameras" ? models : models.filter((model) => model.brand === activeBrand),
-    [activeBrand]
-  );
+  const filteredModels = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    return cameraBrands
+      .map((brand) => ({
+        brand,
+        models: cameraModels[brand].filter((model) =>
+          !term || model.toLowerCase().includes(term) || brand.toLowerCase().includes(term)
+        ),
+      }))
+      .filter((group) => group.models.length > 0);
+  }, [searchTerm]);
 
-  const chooseModel = (name: string) => openProductPage("cameras", name);
+  const chooseModel = (name: string) => {
+    setSelected(name);
+    setSearchTerm(name);
+    setDropdownOpen(false);
+    window.setTimeout(() => {
+      document.getElementById("camera-quote")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 120);
+  };
 
   const scrollToModels = () => document.getElementById("camera-models")?.scrollIntoView({ behavior: "smooth" });
 
@@ -56,88 +197,122 @@ const Cameras = () => {
         <Header />
 
         <section id="camera-models" className="scroll-mt-20 py-20 md:py-28">
-          <div className="mx-auto max-w-7xl px-6">
-            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-              <div>
-                <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-[#4d805b]">Find your camera</p>
-                <h2 className="text-4xl font-semibold tracking-[-0.045em] sm:text-5xl">Good gear deserves<br className="hidden sm:block" /> a good next home.</h2>
-                <p className="mt-4 max-w-xl text-[#748078]">Choose a brand and select your model to start a quote. Don’t see yours? You can still tell us what you have.</p>
-              </div>
+          <div className="mx-auto max-w-4xl px-6">
+            <div className="text-center">
+              <p className="mb-4 text-xs font-bold uppercase tracking-[0.2em] text-[#4d805b]">Find your camera</p>
+              <h2 className="text-4xl font-semibold tracking-[-0.045em] sm:text-5xl">Select Your Camera</h2>
+              <p className="mx-auto mt-4 max-w-2xl text-[#748078]">
+                Search by camera brand or model. Select your camera and we’ll take you straight to the quote form.
+              </p>
+            </div>
 
-              <div className="flex flex-wrap gap-2">
-                {brands.map((brand) => (
+            <div className="relative mx-auto mt-10 max-w-2xl">
+              <label htmlFor="camera-search" className="mb-3 block text-sm font-semibold text-[#26352a]">
+                Search or select your camera model
+              </label>
+              <div className="relative">
+                <Search size={19} className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-[#829087]" />
+                <input
+                  id="camera-search"
+                  type="text"
+                  value={searchTerm}
+                  onChange={(event) => {
+                    setSearchTerm(event.target.value);
+                    setSelected("");
+                    setDropdownOpen(true);
+                  }}
+                  onFocus={() => setDropdownOpen(true)}
+                  placeholder="Start typing a brand or model (e.g. Sony A7 IV)"
+                  autoComplete="off"
+                  aria-expanded={dropdownOpen}
+                  aria-controls="camera-model-options"
+                  role="combobox"
+                  className="w-full rounded-2xl border border-[#dce5dd] bg-white py-5 pl-14 pr-12 text-base text-[#202923] shadow-sm outline-none transition placeholder:text-[#a0aaa2] focus:border-[#477d55] focus:ring-4 focus:ring-[#477d55]/10"
+                />
+                {searchTerm && (
                   <button
-                    key={brand}
-                    onClick={() => setActiveBrand(brand)}
-                    className={`rounded-full px-4 py-2.5 text-xs font-semibold transition ${activeBrand === brand ? 'bg-[#183c29] text-white' : 'border border-[#e0e6e0] bg-white text-[#68736b] hover:border-[#8ba991]'}`}
+                    type="button"
+                    aria-label="Clear camera search"
+                    onClick={() => {
+                      setSearchTerm("");
+                      setSelected("");
+                      setDropdownOpen(true);
+                    }}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 rounded-full p-2 text-[#829087] hover:bg-[#f1f5f1]"
                   >
-                    {brand}
+                    <X size={17} />
                   </button>
-                ))}
+                )}
               </div>
-            </div>
 
-            <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {visibleModels.map((model) => (
-                <button
-                  key={model.name}
-                  onClick={() => chooseModel(model.name)}
-                  className={`group overflow-hidden rounded-[1.5rem] border bg-white text-left transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_55px_-35px_rgba(20,48,30,0.45)] ${selected === model.name ? 'border-[#477d55] ring-2 ring-[#d9e8dc]' : 'border-[#e9ede9] hover:border-[#c8d8cb]'}`}
+              {dropdownOpen && (
+                <div
+                  id="camera-model-options"
+                  role="listbox"
+                  className="absolute z-30 mt-2 max-h-[360px] w-full overflow-y-auto rounded-2xl border border-[#e1e9e2] bg-white p-3 shadow-[0_24px_65px_-28px_rgba(20,48,30,0.35)]"
                 >
-                  <div className="relative h-48 overflow-hidden bg-[#f2f4f1]">
-                    <img
-                      src={model.image}
-                      alt={`${model.brand} ${model.type} camera`}
-                      loading="lazy"
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                    />
-                    <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.13em] text-[#48634e] backdrop-blur">
-                      {model.type}
-                    </span>
-                    {selected === model.name && (
-                      <span className="absolute right-4 top-4 rounded-full bg-[#28563a] p-2 text-white">
-                        <Check size={14} />
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="p-5">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#829087]">{model.brand}</p>
-                    <h3 className="mt-2 text-lg font-semibold tracking-tight text-[#202923]">{model.name}</h3>
-                    <p className="mt-1 text-sm text-[#89938c]">{model.note}</p>
-                    <div className="mt-5 flex items-center justify-between border-t border-[#edf0ed] pt-4 text-sm font-semibold text-[#356344]">
-                      Get a quote <ArrowRight size={16} className="transition group-hover:translate-x-1" />
+                  {filteredModels.length > 0 ? filteredModels.map((group) => (
+                    <div key={group.brand} className="mb-3 last:mb-0">
+                      <p className="sticky top-0 rounded-lg bg-[#f3f7f3] px-3 py-2 text-[11px] font-bold uppercase tracking-[0.15em] text-[#52705a]">
+                        {group.brand}
+                      </p>
+                      <div className="mt-1 grid grid-cols-1 gap-1 sm:grid-cols-2">
+                        {group.models.map((model) => (
+                          <button
+                            type="button"
+                            role="option"
+                            aria-selected={selected === model}
+                            key={`${group.brand}-${model}`}
+                            onMouseDown={(event) => event.preventDefault()}
+                            onClick={() => chooseModel(model)}
+                            className="rounded-xl px-3 py-2.5 text-left text-sm text-[#344239] transition hover:bg-[#edf5ef] hover:text-[#183c29]"
+                          >
+                            {model}
+                          </button>
+                        ))}
+                      </div>
                     </div>
+                  )) : (
+                    <p className="px-3 py-5 text-center text-sm text-[#778279]">
+                      No exact match found. Choose “Other / Not Listed” below.
+                    </p>
+                  )}
+                  <div className="mt-3 border-t border-[#edf0ed] pt-3">
+                    <button
+                      type="button"
+                      onMouseDown={(event) => event.preventDefault()}
+                      onClick={() => chooseModel(searchTerm.trim() ? `Other camera: ${searchTerm.trim()}` : "Other / Not Listed")}
+                      className="w-full rounded-xl bg-[#f4f8f4] px-4 py-3 text-left text-sm font-semibold text-[#315d40] transition hover:bg-[#e8f1e9]"
+                    >
+                      + Use a different camera / model not listed
+                    </button>
                   </div>
-                </button>
-              ))}
+                </div>
+              )}
+
+              {selected && (
+                <div className="mt-4 flex items-center justify-between rounded-xl border border-[#d8e6da] bg-[#f4f8f4] px-5 py-4 text-sm">
+                  <span className="text-[#526458]">Selected camera: <strong className="text-[#244a31]">{selected}</strong></span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelected("");
+                      setSearchTerm("");
+                      setDropdownOpen(true);
+                    }}
+                    className="font-semibold text-[#477d55] hover:underline"
+                  >
+                    Change
+                  </button>
+                </div>
+              )}
             </div>
 
-            {/* All camera brands and models notice */}
-            <div className="mt-8 rounded-2xl border-2 border-[#315c43] bg-[#edf5ef] px-6 py-7 shadow-sm md:px-9 md:py-9">
-              <div className="flex items-start gap-4 md:gap-5">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#315c43] text-white md:h-14 md:w-14">
-                  <Check size={28} strokeWidth={3} />
-                </div>
-
-                <div className="min-w-0">
-                  <h3 className="text-xl font-extrabold leading-tight tracking-tight text-[#183c29] md:text-3xl">
-                    WE BUY ALL CAMERA BRANDS &amp; MODELS!
-                  </h3>
-
-                  <p className="mt-3 text-base font-medium leading-7 text-[#405b48] md:text-lg">
-                    The camera models displayed above are just examples. We buy all types and models of cameras, regardless of brand or model, including DSLR, mirrorless, compact and action cameras.
-                  </p>
-
-                  <p className="mt-4 text-base font-extrabold text-[#183c29] md:text-xl">
-                    DON&apos;T SEE YOUR CAMERA? WE STILL WANT TO BUY IT!
-                  </p>
-
-                  <p className="mt-2 text-sm leading-6 text-[#526b59] md:text-base">
-                    Simply type &quot;your camera or photography gear&quot; in the quote form and share your camera&apos;s details to get a free quote.
-                  </p>
-                </div>
-              </div>
+            <div className="mt-8 rounded-2xl border border-[#dce8dd] bg-[#f5f8f5] px-6 py-6 text-center">
+              <h3 className="text-lg font-bold text-[#183c29]">We buy cameras from all major brands.</h3>
+              <p className="mt-2 text-sm leading-6 text-[#627267]">
+                Can’t find your exact model? Select “Other / Not Listed” and enter the camera details in the quote form. Our team can review older and less common models too.
+              </p>
             </div>
           </div>
         </section>
@@ -228,8 +403,8 @@ const Cameras = () => {
         <section className="border-b border-[#edf0ed] bg-white">
           <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-5 px-6 py-7 text-sm text-[#8a938c]">
             <span className="text-xs font-bold uppercase tracking-[0.18em]">We’re interested in gear from</span>
-            {['SONY', 'Canon', 'Nikon', 'FUJIFILM', 'GoPro'].map((brand) => (
-              <span key={brand} className="text-lg font-semibold tracking-tight text-[#59635c]">{brand}</span>
+            {cameraBrands.map((brand) => (
+              <span key={brand} className="text-sm font-semibold tracking-tight text-[#59635c]">{brand}</span>
             ))}
           </div>
         </section>
